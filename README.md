@@ -10,6 +10,7 @@ Proyecto de clasificación del Máster de FP en Inteligencia Artificial y Big Da
 |---|---|
 | `deteccion_spam.ipynb` | Cuaderno con todo el proyecto: obtención de datos, descripción, exploración, objetivo, preparación del texto, modelos, rendimiento y conclusiones |
 | `presentacion.pdf` | Presentación para la exposición en clase |
+| `presentacion_con_notas.pdf` | La misma presentación con las notas del orador |
 | `README.md` | Este documento |
 
 ## Dataset
