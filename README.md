@@ -1,53 +1,98 @@
-# Detección de spam en correos electrónicos
+<div align="center">
 
-Proyecto de clasificación del Máster de FP en Inteligencia Artificial y Big Data.
+# 📧 Detección de spam en correos electrónicos
 
-**Autores:** Daniel Meléndez Loreto y Guille [apellidos].
+**Un clasificador hecho desde los correos originales, con modelos clásicos y sin redes neuronales**
 
-## Qué hay en este repositorio
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DanielML84/deteccion-spam/blob/main/deteccion_spam.ipynb)
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-SVM%20lineal-F7931E?logo=scikitlearn&logoColor=white)
+![Exactitud](https://img.shields.io/badge/exactitud-98,4%20%25-2EA44F)
+![F1](https://img.shields.io/badge/F1%20(spam)-0,974-D1495B)
 
-| Fichero | Contenido |
-|---|---|
-| `deteccion_spam.ipynb` | Cuaderno con todo el proyecto: obtención de datos, descripción, exploración, objetivo, preparación del texto, modelos, rendimiento y conclusiones |
-| `presentacion.pdf` | Presentación para la exposición en clase |
-| `presentacion_con_notas.pdf` | La misma presentación con las notas del orador |
-| `README.md` | Este documento |
+Proyecto de clasificación del **Máster de FP en Inteligencia Artificial y Big Data**
+por [Daniel Meléndez Loreto](https://github.com/DanielML84) y [Guille Redondo Camacho](https://github.com/guilleodev)
 
-## Dataset
+</div>
 
-*SpamAssassin public corpus* (Apache SpamAssassin): 6.047 correos reales de 2002-2005, con cabeceras, HTML y adjuntos tal como llegaron, etiquetados como spam o legítimos.
+---
 
-* Descarga: <https://spamassassin.apache.org/old/publiccorpus/>
-* Descripción: <https://spamassassin.apache.org/old/publiccorpus/readme.html>
+## 🎯 En una frase
 
-Los datos no se suben al repositorio: el cuaderno los descarga de la web oficial al ejecutarse.
+Dado el texto de un correo (asunto y cuerpo), decidir si es **spam** o **legítimo**. Partimos de 6.046 correos reales tal como llegaron (cabeceras, HTML y adjuntos incluidos) y hacemos nosotros todo el procesado del texto.
 
-## Cómo ejecutarlo
+```mermaid
+flowchart LR
+    A["Correos originales<br/>6.046"] --> B["Asunto y cuerpo"]
+    B --> C["Limpieza, stopwords<br/>y stemming"]
+    C --> D["TF-IDF<br/>palabras y parejas"]
+    D --> E["SVM lineal"]
+    E --> F["Spam / Legítimo"]
+```
 
-Abrir `deteccion_spam.ipynb` en Google Colab y ejecutar todas las celdas (*Entorno de ejecución → Ejecutar todo*). En Colab guarda los datos en Google Drive (`MyDrive/proyecto_spam/datos`); fuera de Colab, en una carpeta local `proyecto_spam/datos`.
+## 📊 Resultados
 
-Librerías: pandas, numpy, matplotlib, NLTK y scikit-learn.
+Evaluación en **1.187 correos de prueba** que el modelo no había visto (20 % de los datos, reparto estratificado):
 
-## Resumen del proceso
-
-1. Lectura de los correos originales con el módulo `email` de Python: asunto y cuerpo, sin etiquetas HTML ni adjuntos.
-2. Procesado del texto: minúsculas, sustitución de URL, emails, números y `$` por palabras comodín, tokenización y eliminación de signos de puntuación con expresiones regulares, eliminación de *stopwords* y *stemming* (NLTK).
-3. Bolsa de palabras y TF-IDF (scikit-learn).
-4. Comparación de modelos clásicos con validación cruzada (Naive Bayes, regresión logística, SVM lineal, random forest) y ajuste de hiperparámetros con `GridSearchCV`.
-5. Evaluación final en un conjunto de prueba reservado (20 %, 1.187 correos).
-
-## Resultados
-
-| | Exactitud | Precisión (spam) | Recall (spam) | F1 (spam) |
-|---|---|---|---|---|
+| Modelo | Exactitud | Precisión (spam) | Recall (spam) | F1 (spam) |
+|---|:---:|:---:|:---:|:---:|
 | Línea base (siempre «legítimo») | 0,693 | 0 | 0 | 0 |
-| **SVM lineal, TF-IDF de palabras y parejas, C = 10** | **0,984** | **0,975** | **0,973** | **0,974** |
+| **SVM lineal** · TF-IDF de palabras y parejas · `C = 10` | **0,984** | **0,975** | **0,973** | **0,974** |
 
-* F1 en validación cruzada (5 partes): 0,975, igual que en la prueba.
-* 9 falsos positivos, todos de `hard_ham` (boletines comerciales legítimos), y 10 falsos negativos.
-* Al quitar los pies de las listas de correo, el F1 apenas cambia (0,975 → 0,973): el modelo decide por el contenido.
-* Limitaciones: correos de 2002-2005, en inglés y sobre todo de listas técnicas; no se leen imágenes ni adjuntos.
+Matriz de confusión en la prueba:
 
-## Bibliografía
+| | Dice legítimo | Dice spam |
+|---|:---:|:---:|
+| **Es legítimo** | 814 | 9 |
+| **Es spam** | 10 | 354 |
 
-Ver el apartado 8 del cuaderno.
+- Los **9 falsos positivos** (el error más grave) salen todos de `hard_ham`: boletines comerciales legítimos que por su texto parecen publicidad.
+- El F1 en validación cruzada (0,975) coincide con el de la prueba, así que el modelo generaliza bien.
+
+## 🗂️ Dataset
+
+**SpamAssassin public corpus** (Apache SpamAssassin): 6.047 correos reales de 2002-2005, guardados tal como llegaron y etiquetados como spam o legítimos.
+
+- Descarga: <https://spamassassin.apache.org/old/publiccorpus/>
+- Descripción: <https://spamassassin.apache.org/old/publiccorpus/readme.html>
+
+Los datos **no se suben al repositorio**: el cuaderno los descarga de la web oficial al ejecutarse.
+
+## ▶️ Cómo ejecutarlo
+
+1. Pulsa el botón **Abrir en Colab** de arriba, o abre `deteccion_spam.ipynb` en Google Colab.
+2. *Entorno de ejecución → Ejecutar todo*.
+
+Los datos se descargan en la carpeta `proyecto_spam/datos` (en Colab, en cada sesión) y no se vuelven a bajar si ya están.
+Librerías: `pandas`, `numpy`, `matplotlib`, `nltk` y `scikit-learn`.
+
+## 🔬 Qué hace el cuaderno
+
+| Paso | Qué se hace |
+|---|---|
+| **1. Obtención** | Descarga y lectura de los correos originales con el módulo `email` de Python |
+| **2. Descripción** | Atributos, reparto de clases y eliminación de 115 duplicados (quedan 5.931 correos, 30,7 % de spam) |
+| **3. Exploración** | Exclamaciones, dólares, mayúsculas y HTML por clase; palabras más frecuentes |
+| **4. Objetivo** | Clasificación binaria supervisada; el falso positivo es el error más grave |
+| **5. Preparación** | Minúsculas, palabras comodín para URL, emails, números y `$`, tokenización, *stopwords* y *stemming* (NLTK), reparto 80/20 |
+| **6. Modelos** | TF-IDF; Naive Bayes, regresión logística y SVM lineal con validación cruzada; ajuste de la SVM con `GridSearchCV`; análisis de errores |
+| **7. Conclusiones** | Resultados, limitaciones y mejoras |
+| **8. Bibliografía** | Fuentes y documentación consultada |
+
+## ⚠️ Limitaciones
+
+- Correos de **2002 a 2005, en inglés** y sobre todo de listas de correo técnicas: el spam actual (*phishing*, estafas, mensajes generados con IA) es distinto.
+- Solo se lee el texto: **no se ven imágenes ni adjuntos**.
+
+## 📁 Contenido del repositorio
+
+```text
+deteccion-spam/
+├── deteccion_spam.ipynb   # Cuaderno con todo el proyecto
+├── presentacion.pdf       # Presentación para la exposición en clase
+└── README.md              # Este documento
+```
+
+## 📚 Bibliografía
+
+La bibliografía completa está en el apartado 8 del cuaderno.
